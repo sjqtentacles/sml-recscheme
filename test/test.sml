@@ -92,6 +92,25 @@ struct
                  (T.sum (T.fromRange (1, 50)), T.sumRange (1, 50))
       val () = checkInt "sumRange(7,7) = 7" (7, T.sumRange (7, 7))
 
+      val () = section "TreeR: range boundaries"
+      fun raisesDomain f = (ignore (f ()); false) handle Domain => true | _ => false
+      val () = check "fromRange (5,3) raises Domain"
+                 (raisesDomain (fn () => T.fromRange (5, 3)))
+      val () = check "fromRange (1,0) raises Domain"
+                 (raisesDomain (fn () => T.fromRange (1, 0)))
+      val () = check "sumRange (5,3) raises Domain"
+                 (raisesDomain (fn () => T.sumRange (5, 3)))
+      val () = checkIntList "fromRange across zero"
+                 ([~3,~2,~1,0,1,2], T.toList (T.fromRange (~3, 2)))
+      (* both ends above 2^30: lo + hi does not fit a 32-bit int *)
+      val () = checkIntList "fromRange above 2^30"
+                 ([1073741824, 1073741825], T.toList (T.fromRange (1073741824, 1073741825)))
+      val () = checkIntList "fromRange up to 2^31 - 1"
+                 ([2147483645, 2147483646, 2147483647],
+                  T.toList (T.fromRange (2147483645, 2147483647)))
+      val () = checkInt "sumRange single leaf at 2^31 - 1"
+                 (2147483647, T.sumRange (2147483647, 2147483647))
+
       (* ------------------- generic engine used directly ------------------- *)
       val () = section "generic engine: direct cata/ana/hylo"
       (* cata directly with ListR's out & fmap *)

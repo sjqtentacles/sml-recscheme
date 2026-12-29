@@ -74,10 +74,11 @@ structure Recscheme : sig
     val para : ((mu * 'a) base -> 'a) -> mu -> 'a
     val hylo : ('a base -> 'a) -> ('b -> 'b base) -> 'b -> 'a
     val leaf : int -> mu   val branch : mu * mu -> mu
-    val fromRange : int * int -> mu   val toList : mu -> int list
+    val fromRange : int * int -> mu   (* raises Domain when lo > hi *)
+    val toList : mu -> int list
     val sum : mu -> int   val product : mu -> int
     val depth : mu -> int   val leaves : mu -> int
-    val sumRange : int * int -> int   (* hylo *)
+    val sumRange : int * int -> int   (* hylo; raises Domain when lo > hi *)
   end
 end
 ```
@@ -156,14 +157,14 @@ examples/
   demo.sml        list- and tree-functor walkthrough
 test/
   harness.sml     shared assertion harness
-  test.sml        cata/ana/para/hylo vectors (47 checks)
+  test.sml        cata/ana/para/hylo vectors (54 checks)
   entry.sml / main.sml
 tools/polybuild   Poly/ML build wrapper
 ```
 
 ## Tests
 
-47 deterministic checks: `cata` sum/product/length over `[1..10]`, `ana`
+54 deterministic checks: `cata` sum/product/length over `[1..10]`, `ana`
 `range` with `ana`-then-`cata` round-trips, `para` computing `tails`, and
 `hylo` computing `factorial`/`sumRange` cross-checked against direct recursion
 (and confirmed to allocate no intermediate structure); the same schemes over a
