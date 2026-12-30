@@ -81,12 +81,15 @@ struct
     fun leaf n = In (LeafF n)
     fun branch (l, r) = In (BranchF (l, r))
 
-    (* split [lo..hi] into a balanced tree whose leaves are lo..hi *)
+    (* split [lo..hi] into a balanced tree whose leaves are lo..hi; the
+       midpoint is written so that it cannot overflow when both ends are large *)
+    fun split (a, b) =
+      if a >= b then LeafF a
+      else let val m = a + (b - a) div 2 in BranchF ((a, m), (m + 1, b)) end
+
+    (* a tree has at least one leaf, so an empty range has no representation *)
     fun fromRange (lo, hi) =
-      ana (fn (a, b) =>
-             if a >= b then LeafF a
-             else let val m = (a + b) div 2 in BranchF ((a, m), (m + 1, b)) end)
-          (lo, hi)
+      if lo > hi then raise Domain else ana split (lo, hi)
 
     fun toList m =
       cata (fn LeafF n => [n] | BranchF (l, r) => l @ r) m
@@ -97,10 +100,7 @@ struct
     fun leaves m = cata (fn LeafF _ => 1 | BranchF (a, b) => a + b) m
 
     fun sumRange (lo, hi) =
-      hylo (fn LeafF n => n | BranchF (a, b) => a + b)
-           (fn (a, b) =>
-              if a >= b then LeafF a
-              else let val m = (a + b) div 2 in BranchF ((a, m), (m + 1, b)) end)
-           (lo, hi)
+      if lo > hi then raise Domain
+      else hylo (fn LeafF n => n | BranchF (a, b) => a + b) split (lo, hi)
   end
 end

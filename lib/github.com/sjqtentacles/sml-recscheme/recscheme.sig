@@ -76,7 +76,8 @@ sig
     (* construction / observation *)
     val leaf      : int -> mu
     val branch    : mu * mu -> mu
-    val fromRange : int * int -> mu           (* ana: balanced tree of leaves lo..hi *)
+    val fromRange : int * int -> mu           (* ana: balanced tree of leaves lo..hi;
+                                                 raises Domain when lo > hi *)
     val toList    : mu -> int list            (* leaves, left to right *)
 
     (* example algebras / derived folds *)
@@ -84,6 +85,7 @@ sig
     val product   : mu -> int
     val depth      : mu -> int
     val leaves     : mu -> int                (* count of leaves *)
-    val sumRange   : int * int -> int         (* hylo, no intermediate tree *)
+    val sumRange   : int * int -> int         (* hylo, no intermediate tree;
+                                                 raises Domain when lo > hi *)
   end
 end
